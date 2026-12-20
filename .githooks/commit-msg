@@ -1,0 +1,20 @@
+#!/bin/sh
+# 校验提交说明是否符合 Conventional Commits。
+# 合并提交由 Git 生成，跳过检查。
+
+msg_file="$1"
+first_line=$(grep -v '^#' "$msg_file" | sed '/^$/d' | head -n 1)
+
+case "$first_line" in
+	Merge\ *)
+		exit 0
+		;;
+esac
+
+if ! printf '%s\n' "$first_line" | grep -Eq '^(feat|fix|docs|refactor|perf|test|ci|chore|revert|wip)(\([A-Za-z0-9._/-]+\))?!?: .+'; then
+	echo "提交说明不符合 Conventional Commits。"
+	echo "格式: <type>(<scope>)!: <description>"
+	echo "type: feat, fix, docs, refactor, perf, test, ci, chore, revert, wip"
+	echo "示例: feat: 集成 Git Hooks"
+	exit 1
+fi
