@@ -1,0 +1,5 @@
+#!/bin/sh
+# 提交前检查格式与静态检查，失败则中止提交。
+set -e
+make fmt-check
+make lint

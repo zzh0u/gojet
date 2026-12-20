@@ -67,13 +67,18 @@ tests/                  # 本地联调 shell 脚本；不参与编译
 项目提供了丰富的 Makefile 命令，简化开发流程：
 
 ```bash
+# 初始化：下载 Go 依赖，安装 lint / goimports / swag，并启用 Git hooks
+make init
+
 # 代码质量工具
 make install-lint        # 安装 golangci-lint 代码检查工具
 make lint               # 运行代码静态检查
 make install-goimports  # 安装 goimports 工具（格式化 Go 导入语句）
 make goimports          # 格式化代码导入语句
+make hooks              # 启用仓库内的 Git hooks
 make install-swag       # 安装 swag 工具（生成 Swagger 文档）
 make swag               # 生成 Swagger 文档
+make fmt-check          # 检查 gofmt / goimports，不改写文件；一般由 pre-commit 调用
 
 # 构建和运行
 make build              # 编译 Linux 可执行文件
@@ -88,7 +93,7 @@ make clean              # 清理 Docker Compose 容器和数据卷
 # 查看服务状态可使用: docker-compose ps 或 docker ps
 ```
 
-> 使用 `make goimports` 和 `make swag` 前，需要先安装相应工具。
+> 首次开发执行 `make init`。之后如需单独重装工具，再用对应的 `make install-*`。
 
 ### 代码规范
 
