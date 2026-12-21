@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
 )
 
 // User 用户数据模型。
@@ -21,6 +22,11 @@ type User struct {
 
 func (*User) TableName() string {
 	return "user"
+}
+
+// AutoMigrate 迁移用户表。
+func AutoMigrate(db *gorm.DB) error {
+	return db.AutoMigrate(&User{})
 }
 
 // CompareSimple 使用 bcrypt 验证密码。

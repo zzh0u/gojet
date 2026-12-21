@@ -4,8 +4,8 @@ import (
 	"strings"
 
 	"gojet/internal/infra/apperror"
-	"gojet/internal/infra/httputil"
 	"gojet/internal/infra/jwt"
+	"gojet/internal/infra/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -26,21 +26,21 @@ func JWT(secret string, skipPaths ...string) gin.HandlerFunc {
 
 		header := strings.TrimSpace(c.GetHeader("Authorization"))
 		if header == "" {
-			httputil.Error(c, 403, apperror.TokenMissing)
+			response.Error(c, 403, apperror.TokenMissing)
 			c.Abort()
 			return
 		}
 
 		tokenString, ok := strings.CutPrefix(header, "Bearer ")
 		if !ok || strings.TrimSpace(tokenString) == "" {
-			httputil.Error(c, 403, apperror.TokenInvalid)
+			response.Error(c, 403, apperror.TokenInvalid)
 			c.Abort()
 			return
 		}
 
 		claims, err := jwt.ParseAccessToken(strings.TrimSpace(tokenString), secret)
 		if err != nil {
-			httputil.Error(c, 403, apperror.TokenInvalid)
+			response.Error(c, 403, apperror.TokenInvalid)
 			c.Abort()
 			return
 		}

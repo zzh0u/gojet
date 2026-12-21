@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"gojet/internal/config"
 )
@@ -20,8 +23,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err = application.start(); err != nil {
-		slog.Error("启动服务失败", "错误", err)
+	// 收到 SIGINT/SIGTERM 后取消 ctx，由 run 进入关闭流程，避免直接退出进程。
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	if err = application.run(ctx); err != nil {
+		slog.Error("服务退出异常", "错误", err)
 		os.Exit(1)
 	}
 }

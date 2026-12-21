@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"gojet/internal/infra/httputil"
+	"gojet/internal/infra/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -43,17 +43,17 @@ type dbStatus struct {
 func (h *Handler) Check(c *gin.Context) {
 	if h.db == nil {
 		slog.Error("数据库连接未配置")
-		httputil.Error(c, http.StatusServiceUnavailable, "数据库连接未初始化")
+		response.Error(c, http.StatusServiceUnavailable, "数据库连接未初始化")
 		return
 	}
 
 	if err := h.db.Ping(); err != nil {
 		slog.Error("数据库 Ping 失败", "error", err)
-		httputil.Error(c, http.StatusServiceUnavailable, "数据库连接失败")
+		response.Error(c, http.StatusServiceUnavailable, "数据库连接失败")
 		return
 	}
 
-	httputil.Success(c, "", healthStatus{
+	response.Success(c, "", healthStatus{
 		Status:    "healthy",
 		Timestamp: time.Now().Format(time.RFC3339),
 		Version:   h.version,

@@ -18,10 +18,11 @@ type Config struct {
 
 // AppConfig 应用配置 - 定义应用的基本信息
 type AppConfig struct {
-	Name    string `mapstructure:"name"`    // 应用名称
-	Version string `mapstructure:"version"` // 应用版本
-	Port    int    `mapstructure:"port"`    // 服务端口
-	Mode    string `mapstructure:"mode"`    // 运行模式 (debug/release/test)
+	Name                   string `mapstructure:"name"`                     // 应用名称
+	Version                string `mapstructure:"version"`                  // 应用版本
+	Port                   int    `mapstructure:"port"`                     // 服务端口
+	Mode                   string `mapstructure:"mode"`                     // 运行模式 (debug/release/test)
+	ShutdownTimeoutSeconds int    `mapstructure:"shutdown_timeout_seconds"` // 优雅关闭超时时间（秒）
 }
 
 // DatabaseConfig 数据库配置 - PostgreSQL 连接参数
@@ -64,6 +65,7 @@ var envBindings = []struct {
 	{"app.name", "APP_NAME"},
 	{"app.port", "APP_PORT"},
 	{"app.mode", "APP_MODE"},
+	{"app.shutdown_timeout_seconds", "APP_SHUTDOWN_TIMEOUT_SECONDS"},
 	{"database.host", "DB_HOST"},
 	{"database.port", "DB_PORT"},
 	{"database.user", "DB_USER"},
@@ -88,6 +90,7 @@ func LoadConfig(configPath string) (*Config, error) {
 	v.SetConfigType("yaml")
 	// 空环境变量视为未设置，避免 REDIS_PASSWORD= 清掉文件里的密码。
 	v.AllowEmptyEnv(false)
+	v.SetDefault("app.shutdown_timeout_seconds", 10) // YAML 未配置时的关闭超时
 
 	for _, binding := range envBindings {
 		if err := v.BindEnv(binding.key, binding.env); err != nil {
