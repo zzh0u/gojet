@@ -53,6 +53,8 @@ internal/               # 本模块私有包
     middleware/         # JWT、请求日志
     postgres/           # PostgreSQL 客户端
     redis/              # Redis 客户端
+    httpserver/         # HTTP 服务监听与关闭
+    lifecycle/          # 组件启动与逆序关闭
     logger/             # JSON 日志
     jwt/                # JWT 签发与解析
     response/           # 统一 HTTP 响应

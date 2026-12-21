@@ -27,15 +27,6 @@ func New(host string, port int, password string, db int) *Client {
 	}
 }
 
-// NewClient 创建并探测 Redis 连接。
-func NewClient(host string, port int, password string, db int) (*Client, error) {
-	client := New(host, port, password, db)
-	if err := client.Start(context.Background()); err != nil {
-		return nil, err
-	}
-	return client, nil
-}
-
 // Name 返回生命周期组件名。
 func (c *Client) Name() string { return "redis" }
 
