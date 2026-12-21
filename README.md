@@ -55,7 +55,7 @@ internal/               # 本模块私有包
     redis/              # Redis 客户端
     logger/             # JSON 日志
     jwt/                # JWT 签发与解析
-    httputil/           # 统一 HTTP 响应
+    response/           # 统一 HTTP 响应
     apperror/           # 业务错误
 tests/                  # 本地联调 shell 脚本；不参与编译
 ```
@@ -106,7 +106,7 @@ make clean              # 清理 Docker Compose 容器和数据卷
 1. 在 `internal/<name>/` 增加一个包，模型和 HTTP 处理放在同一个包里
 2. 在 `cmd/api/app.go` 里构造它，并调用 `RegisterRoutes`
 3. 如有新表，在 `newApp` 里对该模型执行 `AutoMigrate`
-4. HTTP 响应使用 `internal/infra/httputil`，业务错误使用 `internal/infra/apperror`
+4. HTTP 响应使用 `internal/infra/response`，业务错误使用 `internal/infra/apperror`
 
 本地接口检查见 [tests/README.md](tests/README.md)。
 

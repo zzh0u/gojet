@@ -2,7 +2,7 @@ package auth
 
 import (
 	"gojet/internal/infra/apperror"
-	"gojet/internal/infra/httputil"
+	"gojet/internal/infra/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -29,24 +29,24 @@ func (h *Handler) RegisterRoutes(router gin.IRouter) {
 // @Id 			Login
 // @Tags 		auth
 // @Param 		m 		body 		LoginReq true "账号密码信息"
-// @Success		200		{object}	httputil.Response{data=LoginResp}	"登录后token信息"
-// @Failure 	400 	{object} 	httputil.Response "请求参数无效"
-// @Failure 	401 	{object} 	httputil.Response "认证失败"
-// @Failure 	404 	{object} 	httputil.Response "用户不存在"
-// @Failure 	500 	{object} 	httputil.Response "服务器内部错误"
+// @Success		200		{object}	response.Response{data=LoginResp}	"登录后token信息"
+// @Failure 	400 	{object} 	response.Response "请求参数无效"
+// @Failure 	401 	{object} 	response.Response "认证失败"
+// @Failure 	404 	{object} 	response.Response "用户不存在"
+// @Failure 	500 	{object} 	response.Response "服务器内部错误"
 // @Router /v1/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
 	var req LoginReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		httputil.BadRequest(c, apperror.InvalidParams)
+		response.BadRequest(c, apperror.InvalidParams)
 		return
 	}
 
 	resp, err := h.svc.Login(req)
 	if err != nil {
-		httputil.HandleError(c, err)
+		response.HandleError(c, err)
 		return
 	}
 
-	httputil.Success(c, "登录成功", resp)
+	response.Success(c, "登录成功", resp)
 }
