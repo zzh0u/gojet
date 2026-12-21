@@ -41,7 +41,7 @@ func newApp(cfg *config.Config) (*app, error) {
 		return nil, err
 	}
 
-	if err = db.AutoMigrate(&user.User{}); err != nil {
+	if err = user.AutoMigrate(db); err != nil {
 		return nil, fmt.Errorf("数据库迁移失败: %w", err)
 	}
 
