@@ -69,11 +69,13 @@ func newApp(cfg *config.Config) (*app, error) {
 	engine := gin.New()
 	engine.Use(gin.Recovery())
 	engine.Use(middleware.Logging(slog.Default()))
-	engine.Use(middleware.JWT(cfg.JWT.Secret, "login", "health"))
-
-	health.New(dbConn(pg.DB()), cfg.App.Version).RegisterRoutes(engine)
-	user.NewHandler(userSvc).RegisterRoutes(engine)
-	auth.NewHandler(auth.New(userRepo, cfg)).RegisterRoutes(engine)
+	registerHTTPRoutes(
+		engine,
+		cfg.JWT.Secret,
+		health.New(dbConn(pg.DB()), cfg.App.Version),
+		auth.NewHandler(auth.New(userRepo, cfg)),
+		user.NewHandler(userSvc),
+	)
 
 	httpServer := httpserver.New(cfg.App.Port, engine)
 	lifecycleManager.Register(httpServer) // HTTP 依赖 Redis/PostgreSQL，关闭时最先停止
@@ -136,6 +138,16 @@ func shutdownTimeout(cfg *config.Config) time.Duration {
 		return defaultShutdownTimeout
 	}
 	return time.Duration(cfg.App.ShutdownTimeoutSeconds) * time.Second
+}
+
+// registerHTTPRoutes 挂载公开路由和需要登录的路由。
+func registerHTTPRoutes(engine *gin.Engine, secret string, healthHandler *health.Handler, authHandler *auth.Handler, userHandler *user.Handler) {
+	healthHandler.RegisterRoutes(engine)
+	authHandler.RegisterRoutes(engine)
+
+	protected := engine.Group("")
+	protected.Use(middleware.JWT(secret)) // 仅受保护分组校验 JWT
+	userHandler.RegisterRoutes(protected)
 }
 
 func dbConn(db *gorm.DB) *sql.DB {
