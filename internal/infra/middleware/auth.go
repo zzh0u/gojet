@@ -11,19 +11,8 @@ import (
 )
 
 // JWT 验证访问令牌，并将用户信息写入请求上下文。
-func JWT(secret string, skipPaths ...string) gin.HandlerFunc {
-	skipLastPath := make(map[string]struct{}, len(skipPaths))
-	for _, path := range skipPaths {
-		skipLastPath[path] = struct{}{}
-	}
-
+func JWT(secret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		lastPath := lastSegment(c.Request.URL.Path)
-		if _, ok := skipLastPath[lastPath]; ok {
-			c.Next()
-			return
-		}
-
 		header := strings.TrimSpace(c.GetHeader("Authorization"))
 		if header == "" {
 			response.Error(c, 403, apperror.TokenMissing)
@@ -50,14 +39,4 @@ func JWT(secret string, skipPaths ...string) gin.HandlerFunc {
 		c.Set("token", strings.TrimSpace(tokenString))
 		c.Next()
 	}
-}
-
-func lastSegment(path string) string {
-	trimmed := strings.Trim(path, "/")
-	if trimmed == "" {
-		return ""
-	}
-
-	parts := strings.Split(trimmed, "/")
-	return parts[len(parts)-1]
 }

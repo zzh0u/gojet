@@ -106,7 +106,7 @@ make clean              # 清理 Docker Compose 容器和数据卷
 ### 添加新功能
 
 1. 在 `internal/<name>/` 增加一个包，模型和 HTTP 处理放在同一个包里
-2. 在 `cmd/api/app.go` 里构造它，并调用 `RegisterRoutes`
+2. 在 `cmd/api/app.go` 里构造它，并调用 `RegisterRoutes`。公开接口挂到 `engine`，需要登录的接口挂到带 JWT 的路由组
 3. 如有新表，在对应业务包提供迁移函数，并由 `newApp` 调用
 4. HTTP 响应使用 `internal/infra/response`，业务错误使用 `internal/infra/apperror`
 
